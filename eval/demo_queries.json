@@ -1,0 +1,103 @@
+{
+  "description": "Retrieval and citation-verification demo queries for the synthetic technical manuals.",
+  "queries": [
+    {
+      "id": "inv-f01-cause",
+      "category": "fault diagnosis",
+      "query": "What causes F01 overcurrent on an AuroraDrive AD-400 and how do I diagnose it?",
+      "expected_source": "inverter_fault_guide.md",
+      "expected_terms": ["200%", "megger"]
+    },
+    {
+      "id": "inv-f02-braking",
+      "category": "fault diagnosis",
+      "query": "What are the DC bus overvoltage trip thresholds for the AD-400-4 and AD-400-2, and how is a braking resistor connected?",
+      "expected_source": "inverter_fault_guide.md",
+      "expected_terms": ["800 V DC", "400 V DC", "BR"]
+    },
+    {
+      "id": "inv-reset-history",
+      "category": "operation",
+      "query": "How do I clear the fault history on an AD-400 keypad, and can F01 auto-restart?",
+      "expected_source": "inverter_fault_guide.md",
+      "expected_terms": ["three seconds", "never retries F01"]
+    },
+    {
+      "id": "inv-f05-derating",
+      "category": "fault diagnosis",
+      "query": "At what heatsink temperature does the AD-400 trip F05 and how much must it be derated above 40 °C?",
+      "expected_source": "inverter_fault_guide.md",
+      "expected_terms": ["85 °C", "2%"]
+    },
+    {
+      "id": "inv-f03-bus",
+      "category": "fault diagnosis",
+      "query": "What is the normal DC bus voltage for a 400 V AD-400 supply and which fault occurs below 380 V DC?",
+      "expected_source": "inverter_fault_guide.md",
+      "expected_terms": ["540 V DC", "F03"]
+    },
+    {
+      "id": "esp-input-only",
+      "category": "pinout",
+      "query": "Which ESP32 pins are input-only, and do they have internal pull-up resistors?",
+      "expected_source": "esp32_pinout_reference.md",
+      "expected_terms": ["GPIO34", "no internal pull-up"]
+    },
+    {
+      "id": "esp-i2c-pins",
+      "category": "wiring",
+      "query": "Which pins should I use for I2C on the ESP32-DevKitC V4 and what pull-up resistors are needed?",
+      "expected_source": "esp32_pinout_reference.md",
+      "expected_terms": ["GPIO21", "GPIO22", "4.7 kΩ"]
+    },
+    {
+      "id": "esp-adc2-wifi",
+      "category": "wiring",
+      "query": "Why does an analog sensor on GPIO25 stop working when Wi-Fi is enabled on the ESP32?",
+      "expected_source": "esp32_pinout_reference.md",
+      "expected_terms": ["ADC2", "Wi-Fi"]
+    },
+    {
+      "id": "esp-gpio12-strap",
+      "category": "pinout",
+      "query": "Why can pulling GPIO12 high at reset prevent an ESP32-WROOM-32E from booting?",
+      "expected_source": "esp32_pinout_reference.md",
+      "expected_terms": ["1.8 V", "3.3 V"]
+    },
+    {
+      "id": "ospf-exstart",
+      "category": "troubleshooting",
+      "query": "Why are OSPF neighbors stuck in EXSTART or EXCHANGE and which command shows the interface MTU?",
+      "expected_source": "router_ospf_troubleshooting.md",
+      "expected_terms": ["MTU", "show interface"]
+    },
+    {
+      "id": "ospf-twoway-init",
+      "category": "troubleshooting",
+      "query": "When is an OSPF neighbor state of 2-WAY normal, and what does INIT indicate?",
+      "expected_source": "router_ospf_troubleshooting.md",
+      "expected_terms": ["DROTHER", "224.0.0.5"]
+    },
+    {
+      "id": "ospf-auth-mismatch",
+      "category": "configuration",
+      "query": "How do I fix an OSPF MD5 authentication mismatch between two NimbusOS routers?",
+      "expected_source": "router_ospf_troubleshooting.md",
+      "expected_terms": ["message-digest-key", "key ID"]
+    },
+    {
+      "id": "ospf-passive-interface",
+      "category": "configuration",
+      "query": "After enabling passive-interface default, why is an OSPF neighbor missing and how do I restore the adjacency?",
+      "expected_source": "router_ospf_troubleshooting.md",
+      "expected_terms": ["no passive-interface", "Passive"]
+    },
+    {
+      "id": "ospf-acl-multicast",
+      "category": "troubleshooting",
+      "query": "What multicast addresses and IP protocol number must an ACL permit for OSPF?",
+      "expected_source": "router_ospf_troubleshooting.md",
+      "expected_terms": ["224.0.0.5", "224.0.0.6", "89"]
+    }
+  ]
+}
