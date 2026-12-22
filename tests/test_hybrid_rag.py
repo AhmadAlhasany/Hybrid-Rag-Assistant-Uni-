@@ -38,6 +38,15 @@ from src.hybrid_index import (  # noqa: E402
     SentenceTransformerEmbedder,
 )
 from src.ingest import load_chunks, manual_files, parse_markdown_sections, split_text  # noqa: E402
+from src.manual_store import (  # noqa: E402
+    MAX_MANUAL_BYTES,
+    ManualFileError,
+    delete_manual_file,
+    list_manual_files,
+    normalise_manual_filename,
+    read_manual_file,
+    save_manual_file,
+)
 from src.pipeline import RAGPipeline, RAGResult, load_demo_queries  # noqa: E402
 from src.text_utils import INSUFFICIENT_CONTEXT, search_tokens, tokenize  # noqa: E402
 from src.verifier import (  # noqa: E402
@@ -858,3 +867,105 @@ def test_embedding_model_configuration_reaches_real_wrapper() -> None:
     assert embedder.model_name == "all-MiniLM-L6-v2"
     # Loading is lazy: constructing the wrapper must not download or load weights.
     assert embedder._model is None
+
+
+# --------------------------------------------------------------------------- manual file management
+def test_manual_store_add_view_overwrite_remove(tmp_path: Path) -> None:
+    manuals = tmp_path / "manuals"
+    assert list_manual_files(manuals) == []
+
+    note = "# Note\n\n## Torque\n\nTighten to 12 N·m.\n"
+    saved = save_manual_file(manuals, "note.md", note)
+    assert saved.name == "note.md"
+    assert saved.size_bytes == len(note.encode("utf-8"))
+    assert saved.modified_label
+    assert read_manual_file(manuals, "note.md") == note
+
+    with pytest.raises(ManualFileError, match="already exists"):
+        save_manual_file(manuals, "note.md", "# Changed")
+    assert read_manual_file(manuals, "note.md") == note
+
+    changed = "# Note\n\n## Torque\n\nTighten to 14 N·m.\n"
+    save_manual_file(manuals, "note.md", changed.encode("utf-8"), overwrite=True)
+    assert read_manual_file(manuals, "note.md") == changed
+
+    save_manual_file(manuals, "specs.txt", "Plain text spec.")
+    files = list_manual_files(manuals)
+    assert [item.name for item in files] == ["note.md", "specs.txt"]
+    assert all(item.size_bytes > 0 for item in files)
+
+    delete_manual_file(manuals, "specs.txt")
+    assert [item.name for item in list_manual_files(manuals)] == ["note.md"]
+    with pytest.raises(ManualFileError, match="At least one"):
+        delete_manual_file(manuals, "note.md")
+    assert [item.name for item in list_manual_files(manuals)] == ["note.md"]
+
+    with pytest.raises(ManualFileError, match="does not exist"):
+        read_manual_file(manuals, "missing.md")
+
+
+def test_manual_store_validates_names_content_and_size(tmp_path: Path) -> None:
+    manuals = tmp_path / "manuals"
+    assert normalise_manual_filename("folder/sub/Guide v2.MD") == "Guide v2.MD"
+    assert normalise_manual_filename("../../escape.md") == "escape.md"
+    for bad in ["", "   ", ".hidden.md", "bad?.md", "no_extension", "file.pdf", "x" * 121 + ".md"]:
+        with pytest.raises(ManualFileError):
+            normalise_manual_filename(bad)
+
+    saved = save_manual_file(manuals, "../../escape.md", "# Safe\n\nBody.")
+    assert saved.name == "escape.md"
+    assert (manuals / "escape.md").is_file()
+    assert not (tmp_path / "escape.md").exists()
+
+    with pytest.raises(ManualFileError, match="UTF-8"):
+        save_manual_file(manuals, "binary.md", b"\xff\xfe\x00")
+    with pytest.raises(ManualFileError, match="empty"):
+        save_manual_file(manuals, "empty.md", " \n\t ")
+    with pytest.raises(ManualFileError, match="too large"):
+        save_manual_file(manuals, "big.md", b"a" * (MAX_MANUAL_BYTES + 1))
+    assert not (manuals / "big.md").exists()
+
+    (manuals / "image.png").write_bytes(b"png")
+    (manuals / "readme.pdf").write_bytes(b"pdf")
+    (manuals / ".hidden.md").write_text("# Hidden", encoding="utf-8")
+    assert [item.name for item in list_manual_files(manuals)] == ["escape.md"]
+
+    with pytest.raises(ManualFileError, match="does not exist"):
+        delete_manual_file(manuals, "missing.md")
+
+
+def test_saved_manual_is_searchable_after_index_rebuild(
+    tmp_path: Path, hashing_embedder: HashingEmbedder
+) -> None:
+    manuals = tmp_path / "manuals"
+    shutil.copytree(MANUALS_DIR, manuals)
+    settings = make_settings(
+        tmp_path,
+        manuals_dir=manuals,
+        index_dir=tmp_path / "idx",
+        top_k=3,
+        candidate_k=8,
+    )
+    pipeline = RAGPipeline(
+        settings=settings,
+        embedder=hashing_embedder,
+        generator=FakeGenerator([]),
+    )
+    save_manual_file(
+        manuals,
+        "solar_charger.md",
+        "# Solar Charger SC-20\n\n## Absorption stage\n\n"
+        "Absorption mode holds the bus at 57.6 V for 30 minutes.\n",
+    )
+    stats = pipeline.rebuild_index()
+    assert stats["document_count"] == 4
+    results = pipeline.retrieve("What voltage does absorption mode hold on the SC-20?", top_k=3)
+    assert results[0].chunk.source == "solar_charger.md"
+
+    delete_manual_file(manuals, "solar_charger.md")
+    stats_after = pipeline.rebuild_index()
+    assert stats_after["document_count"] == 3
+    assert all(
+        item.chunk.source != "solar_charger.md"
+        for item in pipeline.retrieve("absorption mode 57.6 V", top_k=3)
+    )

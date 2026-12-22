@@ -4,6 +4,31 @@ A complete, locally runnable RAG assistant for technical manuals. It combines **
 
 No local LLM, Ollama, GGUF weights, or GPU is required. Retrieval runs on CPU; only the final generation step calls a hosted API.
 
+> **Learning the codebase?** [docs/README.md](docs/README.md) is a from-zero study guide covering RAG concepts, neural networks and embeddings, the tools and citations, repository structure, a complete code walkthrough, a real query trace, operations, and interview preparation.
+
+## Run after cloning
+
+The repository does not include `.venv/`, the generated index, or `.env` (for security). After cloning, create them and start the app:
+
+```bash
+cd Hybrid-Rag-Assistant-Uni-
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+cp .env.example .env               # Windows: copy .env.example .env
+# Open .env and set GEMINI_API_KEY to your free key from https://aistudio.google.com/apikey
+streamlit run app.py
+```
+
+Then open <http://localhost:8501> in your browser. If you prefer not to activate the virtual environment, run the UI directly with `.venv/bin/python -m streamlit run app.py` (Windows: `.venv\Scripts\python -m streamlit run app.py`).
+
+What to expect on the first run:
+
+- The first embedding call downloads `all-MiniLM-L6-v2` (~90 MB from Hugging Face) and builds `storage/index/`; later launches reuse the cache.
+- `GEMINI_API_KEY` is needed only for generated answers. Without it, the app still starts and **Retrieve passages only**, **Data files**, `python app.py --retrieval-only`, and `python app.py --eval` all work.
+- Generation uses `gemini-3.5-flash-lite` by default; change `GEMINI_MODEL` in `.env` if needed and restart Streamlit. Changing `.env` after the app has started requires a restart.
+
 ## Features
 
 - **Hybrid retrieval** — `rank-bm25` catches exact fault codes, pin names, commands, and numbers; `sentence-transformers` (`all-MiniLM-L6-v2`) + `faiss-cpu` catches paraphrases. Reciprocal Rank Fusion (RRF) combines both rankings.
@@ -12,6 +37,8 @@ No local LLM, Ollama, GGUF weights, or GPU is required. Retrieval runs on CPU; o
 - **Automatic repair loop** — failed drafts are returned to Gemini with the specific failed claims; the better of the draft and repair is kept.
 - **Runs without an API key in retrieval mode** — the Streamlit UI and CLI still show ranked, cited passages when `GEMINI_API_KEY` is missing.
 - **No manual data prep** — three realistic synthetic manuals ship in `data/manuals/`; the first run builds and persists the index automatically.
+- **Built-in file manager** — switch to **Data files** in the UI to view, upload, create, and remove manuals. Changes are validated and rebuild the BM25/FAISS index automatically.
+- **Clean dark-only interface** — compact layout with Inter and JetBrains Mono, tuned type sizes, minimal toolbar, and dark theme enforced in `.streamlit/config.toml`.
 - **Clean failure handling** — missing key, HTTP 429 / quota, invalid key/model, timeouts, network errors, and stale/corrupt indexes produce actionable messages.
 - **Tested offline** — unit and integration tests use a deterministic hashing embedder and a scripted fake generator, so `pytest` needs no key and no network.
 
@@ -71,7 +98,7 @@ A draft is `verified` only when all claims pass. `partial` and `unverified` draf
 hybrid-rag-assistant/
 ├── .env.example                  # copy to .env and add your key
 ├── .gitignore
-├── .streamlit/config.toml         # theme, minimal toolbar, no usage telemetry
+├── .streamlit/config.toml         # dark-only theme, minimal toolbar, no usage telemetry
 ├── README.md
 ├── requirements.txt              # CPU-only PyTorch extra index configured
 ├── app.py                        # Streamlit UI + CLI + retrieval evaluation
@@ -80,6 +107,18 @@ hybrid-rag-assistant/
 │       ├── inverter_fault_guide.md          # AuroraDrive AD-400 (fictional)
 │       ├── esp32_pinout_reference.md        # ESP32-DevKitC V4 38-pin layout
 │       └── router_ospf_troubleshooting.md   # NimbusOS 4.2 OSPFv2 (fictional)
+├── docs/                         # From-zero study guide (reading order in docs/README.md)
+│   ├── README.md
+│   ├── 01-problem-and-big-picture.md
+│   ├── 02-neural-networks-and-embeddings.md
+│   ├── 03-tools-and-citations.md
+│   ├── 04-repository-map.md
+│   ├── 05-code-walkthrough-foundations.md
+│   ├── 06-code-walkthrough-generation-and-pipeline.md
+│   ├── 07-code-walkthrough-app-and-tests.md
+│   ├── 08-one-question-end-to-end.md
+│   ├── 09-testing-evaluation-and-troubleshooting.md
+│   └── 10-interview-preparation.md
 ├── eval/
 │   └── demo_queries.json         # 14 labelled retrieval demo queries
 ├── src/
@@ -90,6 +129,7 @@ hybrid-rag-assistant/
 │   ├── generator.py              # google-genai wrapper, prompts, error mapping
 │   ├── verifier.py               # citation/numeric/term verification + feedback
 │   ├── pipeline.py               # retrieve → generate → verify → repair
+│   ├── manual_store.py           # safe list/read/save/delete for data/manuals
 │   └── text_utils.py             # tokenizer, stopwords, shared helpers
 ├── tests/
 │   └── test_hybrid_rag.py
@@ -128,7 +168,12 @@ Get a free API key at <https://aistudio.google.com/apikey>. The default model is
 streamlit run app.py
 ```
 
-Open the URL Streamlit prints (usually <http://localhost:8501>). Pick a demo question or type your own; results include the answer, a per-claim verification report, and the cited source passages.
+Open the URL Streamlit prints (usually <http://localhost:8501>). The UI is dark-only and has two views:
+
+- **Ask** — pick a demo question or type your own; results are split into **Answer**, **Claim checks**, and **Sources** tabs. **Retrieve passages only** previews retrieval without calling Gemini.
+- **Data files** — see every manual in `data/manuals/` with its size and modification time, upload one or more `.md`/`.markdown`/`.txt` files (with optional replacement of same-name files), create a new file from scratch, view a file's content, or remove a file with confirmation. Every change rebuilds the index immediately.
+
+Manual file rules: UTF-8 text, maximum 1 MB per file, flat filenames using letters, numbers, spaces, dots, underscores, and hyphens. The file manager refuses to delete the last remaining manual. It only manages files directly inside `data/manuals/`; files in subdirectories are still discovered by ingestion but are not shown in the manager.
 
 ### Or use the CLI
 
@@ -219,6 +264,7 @@ The test suite does **not** call Gemini or download MiniLM. It covers:
 - verifier acceptance, bullets, multi-citations, citation-after-period, uncited sentences, invalid IDs, wrong numbers, low overlap, abstention, empty drafts;
 - Gemini error translation (429, timeout, auth, bad model, 5xx), missing-key behavior, and SDK client construction with `google-genai` (no network request);
 - dotenv/environment settings and validation;
+- manual file management: add/read/overwrite/remove, filename and size validation, empty/non-UTF-8 rejection, last-file protection, and searchability after index rebuild;
 - end-to-end pipeline: verified first pass, successful repair, worse repair is discarded, repair disabled, abstention, error propagation, index rebuild.
 
 For a real-model check (downloads MiniLM once on first use):

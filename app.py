@@ -314,6 +314,456 @@ def run_cli(argv: list[str] | None = None) -> int:
         return 1
 
 
+_APP_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0b1018;
+  --surface: #111827;
+  --surface-soft: #0f1623;
+  --line: rgba(148, 163, 184, 0.16);
+  --text: #e6edf6;
+  --muted: #8fa0b8;
+  --accent: #7aa8ff;
+}
+html, body, .stApp {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+.stApp p, .stApp li, .stApp label, .stApp button, .stApp input, .stApp textarea,
+.stApp [data-testid="stMarkdownContainer"], .stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stSidebar"], .stApp [data-baseweb="tab"] {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+.stApp {
+  color: var(--text);
+  background:
+    radial-gradient(900px 480px at 12% -10%, rgba(122, 168, 255, 0.10), transparent 60%),
+    var(--bg);
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbar"] { display: none; }
+[data-testid="stSidebar"] {
+  background: var(--surface-soft);
+  border-right: 1px solid var(--line);
+}
+[data-testid="stSidebar"] p { font-size: 0.88rem; line-height: 1.55; }
+[data-testid="stSidebar"] h2 { font-size: 1.05rem !important; margin-bottom: 0.6rem !important; }
+.block-container {
+  max-width: 1080px;
+  padding-top: 2.1rem;
+  padding-bottom: 3.5rem;
+}
+h1, h2, h3, h4 { color: #f8fafc !important; letter-spacing: -0.025em; }
+h1 { font-size: 1.95rem !important; font-weight: 700 !important; margin-bottom: 0.15rem !important; }
+h2 { font-size: 1.25rem !important; font-weight: 650 !important; margin-top: 0.3rem !important; }
+h3 { font-size: 1.02rem !important; font-weight: 600 !important; }
+p, li, label, .stMarkdown { font-size: 0.93rem; line-height: 1.65; }
+[data-testid="stCaptionContainer"], .stCaption { color: var(--muted) !important; font-size: 0.80rem !important; }
+.stApp code, .stApp pre, .stApp kbd, .stApp samp {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+p code, li code {
+  font-size: 0.84em;
+  color: #bcd3ff;
+  background: rgba(122, 168, 255, 0.10);
+  padding: 0.10rem 0.32rem;
+  border-radius: 5px;
+}
+.stButton > button, .stFormSubmitButton > button {
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.87rem;
+  font-weight: 600;
+  padding: 0.42rem 0.9rem;
+  min-height: 2.35rem;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.stButton > button:hover, .stFormSubmitButton > button:hover {
+  border-color: var(--accent);
+  color: #dbe8ff;
+  background: #162133;
+}
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primaryFormSubmit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #07101f;
+}
+.stButton > button[kind="primary"]:hover,
+.stFormSubmitButton > button[kind="primary"]:hover,
+.stFormSubmitButton > button[kind="primaryFormSubmit"]:hover {
+  background: #93b9ff;
+  border-color: #93b9ff;
+  color: #07101f;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.stButton > button:disabled, .stFormSubmitButton > button:disabled {
+  opacity: 0.92;
+  cursor: progress;
+}
+.stFormSubmitButton > button[kind="primary"]:disabled,
+.stFormSubmitButton > button[kind="primaryFormSubmit"]:disabled {
+  background: #4d6fa8;
+  border-color: #4d6fa8;
+  color: #e4edff;
+}
+.stFormSubmitButton > button[kind="primary"]:disabled::before,
+.stFormSubmitButton > button[kind="primaryFormSubmit"]:disabled::before {
+  content: "";
+  display: inline-block;
+  width: 0.78rem;
+  height: 0.78rem;
+  margin-right: 0.5rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  vertical-align: -0.1rem;
+}
+.stTextArea textarea, .stTextInput input, .stSelectbox [data-baseweb="select"] > div {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  border-radius: 10px !important;
+  color: var(--text) !important;
+  font-size: 0.92rem !important;
+}
+.stTextArea textarea:focus, .stTextInput input:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(122, 168, 255, 0.14) !important;
+}
+[data-testid="stRadio"] div[role="radiogroup"] { gap: 0.35rem; }
+[data-testid="stRadio"] label {
+  background: rgba(17, 24, 39, 0.70);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.28rem 0.78rem 0.28rem 0.58rem;
+  margin-right: 0.2rem;
+}
+[data-testid="stRadio"] label:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(122, 168, 255, 0.12);
+}
+[data-testid="stRadio"] label p { font-size: 0.86rem !important; font-weight: 600; }
+.stTabs [data-baseweb="tab-list"] { gap: 1.55rem; border-bottom: 1px solid var(--line); }
+.stTabs [data-baseweb="tab"] {
+  padding: 0.55rem 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stTabs [aria-selected="true"] { color: #f8fafc !important; }
+.stTabs [data-baseweb="tab-highlight"] { background-color: var(--accent); }
+.stTabs [data-baseweb="tab-border"] { background-color: transparent; }
+[data-testid="stExpander"] {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(17, 24, 39, 0.52);
+  overflow: hidden;
+}
+[data-testid="stExpander"] summary { font-size: 0.88rem; font-weight: 500; }
+[data-testid="stForm"] {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.05rem 1.15rem;
+  background: rgba(17, 24, 39, 0.35);
+}
+[data-testid="stFileUploaderDropzone"] {
+  background: var(--surface);
+  border: 1px dashed rgba(148, 163, 184, 0.32);
+  border-radius: 10px;
+}
+[data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+[data-testid="stAlert"] { border-radius: 10px; font-size: 0.88rem; }
+hr { border-color: var(--line) !important; }
+</style>
+"""
+
+
+def _rank_label(value: Any) -> str:
+    return f"#{value}" if value else "—"
+
+
+def _render_retrieved(st: Any, preview_items: list[dict[str, Any]], preview_query: str) -> None:
+    if not preview_items:
+        st.info("No passages were retrieved.")
+        return
+    st.subheader("Retrieved passages")
+    st.caption(f"Top {len(preview_items)} results for: {preview_query}")
+    for index, item in enumerate(preview_items, start=1):
+        with st.expander(
+            f"[S{index}] {item['source']} — {item['section']}", expanded=index == 1
+        ):
+            st.caption(
+                f"Rank {item['rank']} · RRF {item['fused_score']:.4f} · "
+                f"BM25 {_rank_label(item['lexical_rank'])} · "
+                f"dense {_rank_label(item['dense_rank'])}"
+            )
+            st.markdown(item["text"])
+
+
+def _render_results(st: Any, result_payload: dict[str, Any]) -> None:
+    verification = result_payload["verification"]
+    status = verification["status"]
+
+    st.subheader("Result")
+    st.caption(f"Question: {result_payload['query']}")
+    answer_tab, checks_tab, sources_tab = st.tabs(
+        [
+            "Answer",
+            f"Claim checks ({verification['total_claims']})",
+            f"Sources ({len(result_payload['sources'])})",
+        ]
+    )
+
+    with answer_tab:
+        if status == "verified":
+            st.success("Verified: every claim is grounded in the sources it cites.")
+        elif status == "partial":
+            st.warning(
+                f"Partially verified: {verification['supported_claims']} of "
+                f"{verification['total_claims']} claims passed verification."
+            )
+        elif status == "unverified":
+            st.error(
+                verification["issues"][0]
+                if verification["issues"]
+                else "No claim passed citation verification."
+            )
+        else:
+            st.info(
+                "Insufficient evidence: the model abstained because the retrieved "
+                "passages do not answer the question."
+            )
+
+        if status == "abstained":
+            st.markdown(f"`{result_payload['answer']}`")
+        else:
+            st.markdown(result_payload["answer"])
+        st.caption(
+            f"Model: {result_payload['model']} · "
+            f"Claims: {verification['supported_claims']}/{verification['total_claims']} grounded · "
+            f"Citation coverage: {verification['citation_coverage']:.0%} · "
+            f"Attempts: {result_payload['attempts']} · "
+            f"Time: {result_payload['timings']['total_seconds']:.2f}s"
+        )
+
+    with checks_tab:
+        claims = verification["claims"]
+        if not claims:
+            st.info(
+                "No factual claims were made."
+                if status == "abstained"
+                else "No verifiable claims were found."
+            )
+        for index, claim in enumerate(claims, start=1):
+            mark = "✅" if claim["supported"] else "❌"
+            st.markdown(
+                f"**{mark} Claim {index} · {claim['support_score']:.0%} term support**"
+            )
+            st.markdown(f"> {claim['sentence']}")
+            citations = ", ".join(f"[{cid}]" for cid in claim["citation_ids"]) or "none"
+            detail = f"Citations: {citations} · {claim['reason']}"
+            if claim["missing_numbers"]:
+                detail += " Missing numbers: " + ", ".join(claim["missing_numbers"]) + "."
+            st.caption(detail)
+            if index < len(claims):
+                st.divider()
+
+    with sources_tab:
+        for source in result_payload["sources"]:
+            with st.expander(
+                f"[{source['citation_id']}] {source['source']} — {source['section']}",
+                expanded=source["citation_id"] == "S1",
+            ):
+                st.caption(
+                    f"Rank {source['rank']} · RRF {source['fused_score']:.4f} · "
+                    f"BM25 {_rank_label(source['lexical_rank'])} · "
+                    f"dense {_rank_label(source['dense_rank'])}"
+                )
+                st.markdown(source["text"])
+
+
+def _render_data_manager(
+    st: Any,
+    pipeline: Any,
+    manuals_dir: Path,
+    state_keys: tuple[str, ...],
+) -> None:
+    from src.manual_store import (
+        ManualFileError,
+        delete_manual_file,
+        list_manual_files,
+        read_manual_file,
+        save_manual_file,
+    )
+
+    flash = st.session_state.pop("data_flash", None)
+    if flash:
+        kind, message = flash
+        if kind == "success":
+            st.success(message)
+        elif kind == "warning":
+            st.warning(message)
+        else:
+            st.error(message)
+
+    files = list_manual_files(manuals_dir)
+
+    def _rebuild_after_change(message: str, level: str = "success") -> None:
+        try:
+            stats = pipeline.rebuild_index()
+        except Exception as exc:
+            st.session_state["data_flash"] = (
+                "error",
+                f"{message} Index rebuild failed: {exc}",
+            )
+        else:
+            st.session_state["data_flash"] = (
+                level,
+                f"{message} Index rebuilt: {stats['chunk_count']} chunks from "
+                f"{stats['document_count']} manuals.",
+            )
+        for key in state_keys:
+            st.session_state.pop(key, None)
+        st.rerun()
+
+    st.subheader("Manual files")
+    st.caption(
+        f"{len(files)} file{'s' if len(files) != 1 else ''} in `{manuals_dir}` · "
+        "UTF-8 Markdown/text · max 1 MB per file · changes rebuild the index automatically."
+    )
+
+    if files:
+        st.dataframe(
+            [
+                {
+                    "File": item.name,
+                    "Size": f"{item.size_bytes / 1024:.1f} KB",
+                    "Modified": item.modified_label,
+                }
+                for item in files
+            ],
+            hide_index=True,
+        )
+    else:
+        st.info("No manual files yet. Upload or create one below.")
+
+    upload_tab, new_tab, manage_tab = st.tabs(["Upload", "New file", "View / remove"])
+
+    with upload_tab:
+        uploader_args = {
+            "label": "Upload manuals",
+            "type": ["md", "markdown", "txt"],
+            "accept_multiple_files": True,
+            "help": "UTF-8 text files, up to 1 MB each.",
+        }
+        with st.form("upload_files_form", clear_on_submit=True):
+            try:
+                uploaded_files = st.file_uploader(**uploader_args, max_upload_size=1)
+            except TypeError:  # older Streamlit without max_upload_size
+                uploaded_files = st.file_uploader(**uploader_args)
+            overwrite = st.checkbox("Replace files with the same name")
+            add_uploaded = st.form_submit_button("Add files", type="primary")
+
+        if add_uploaded:
+            if not uploaded_files:
+                st.session_state["data_flash"] = (
+                    "warning",
+                    "Choose at least one file to upload.",
+                )
+                st.rerun()
+            saved: list[str] = []
+            errors: list[str] = []
+            for uploaded in uploaded_files:
+                try:
+                    saved_file = save_manual_file(
+                        manuals_dir,
+                        uploaded.name,
+                        uploaded.getvalue(),
+                        overwrite=overwrite,
+                    )
+                    saved.append(saved_file.name)
+                except (ManualFileError, OSError) as exc:
+                    errors.append(f"{uploaded.name}: {exc}")
+            if not saved:
+                st.session_state["data_flash"] = (
+                    "error",
+                    "No files were added. " + " ".join(errors),
+                )
+                st.rerun()
+            message = f"Added {', '.join(saved)}."
+            if errors:
+                message += " Skipped: " + " ".join(errors)
+            _rebuild_after_change(message, level="warning" if errors else "success")
+
+    with new_tab:
+        with st.form("new_file_form", clear_on_submit=True):
+            new_name = st.text_input("Filename", placeholder="new_manual.md")
+            new_content = st.text_area(
+                "Content",
+                height=220,
+                placeholder="# Title\n\n## Section\n\nWrite the manual content here…",
+            )
+            create_file = st.form_submit_button("Create file", type="primary")
+
+        if create_file:
+            try:
+                created = save_manual_file(manuals_dir, new_name, new_content)
+            except (ManualFileError, OSError) as exc:
+                st.session_state["data_flash"] = ("error", str(exc))
+                st.rerun()
+            _rebuild_after_change(f"Created {created.name}.")
+
+    with manage_tab:
+        if not files:
+            st.caption("Nothing to view or remove yet.")
+        else:
+            selected = st.selectbox(
+                "Select a file",
+                [item.name for item in files],
+                key="manage_file",
+            )
+            with st.expander("File content", expanded=True):
+                try:
+                    content = read_manual_file(manuals_dir, selected)
+                except (ManualFileError, OSError) as exc:
+                    st.error(f"Could not read {selected}: {exc}")
+                else:
+                    try:
+                        st.code(content, language="text", wrap_lines=True, height=420)
+                    except TypeError:  # older Streamlit without height/wrap_lines
+                        st.code(content, language="text")
+
+            with st.form("remove_file_form"):
+                confirmed = st.checkbox(
+                    f"Remove {selected} permanently",
+                    key=f"remove_confirm_{selected}",
+                )
+                remove_clicked = st.form_submit_button("Remove file")
+
+            if remove_clicked:
+                if not confirmed:
+                    st.session_state["data_flash"] = (
+                        "warning",
+                        "Tick the confirmation box before removing a file.",
+                    )
+                    st.rerun()
+                try:
+                    removed = delete_manual_file(manuals_dir, selected)
+                except (ManualFileError, OSError) as exc:
+                    st.session_state["data_flash"] = ("error", str(exc))
+                    st.rerun()
+                st.session_state.pop("manage_file", None)
+                st.session_state.pop(f"remove_confirm_{selected}", None)
+                _rebuild_after_change(f"Removed {removed}.")
+
+
 # --------------------------------------------------------------------------- Streamlit UI
 def run_streamlit_app() -> None:
     import streamlit as st
@@ -323,6 +773,7 @@ def run_streamlit_app() -> None:
     from src.pipeline import RAGPipeline, load_demo_queries
 
     st.set_page_config(page_title="Hybrid RAG Assistant", layout="wide")
+    st.markdown(_APP_CSS, unsafe_allow_html=True)
 
     try:
         pipeline = st.session_state.get("_rag_pipeline")
@@ -345,6 +796,7 @@ def run_streamlit_app() -> None:
         demo_queries = []
 
     state_keys = ("result", "preview_items", "preview_query", "notice")
+    pending_action = st.session_state.get("pending_action")
 
     with st.sidebar:
         st.header("Configuration")
@@ -357,8 +809,7 @@ def run_streamlit_app() -> None:
         st.markdown(f"**Model:** `{settings.gemini_model}`")
         st.markdown(f"**Embeddings:** `{settings.embedding_model}`")
         st.markdown(
-            f"**Index:** {stats['chunk_count']} chunks · {stats['document_count']} manuals · "
-            f"{stats['dimension']}-d FAISS"
+            f"**Index:** {stats['chunk_count']} chunks · {stats['document_count']} manuals"
         )
         st.markdown(
             f"**Retrieval:** top-{settings.top_k} from {settings.candidate_k} candidates "
@@ -374,7 +825,7 @@ def run_streamlit_app() -> None:
             kind, message = flash
             (st.success if kind == "success" else st.error)(message)
 
-        if st.button("Rebuild local index"):
+        if st.button("Rebuild local index", disabled=pending_action is not None):
             try:
                 with st.spinner("Rebuilding index…"):
                     new_stats = pipeline.rebuild_index()
@@ -394,6 +845,19 @@ def run_streamlit_app() -> None:
         "Ask a question about the local manuals. Gemini answers from the retrieved "
         "passages, and every claim is checked against its citations."
     )
+
+    view = st.radio(
+        "View",
+        ["Ask", "Data files"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="main_view",
+        disabled=pending_action is not None,
+    )
+
+    if view == "Data files":
+        _render_data_manager(st, pipeline, settings.manuals_dir, state_keys)
+        return
 
     if "query_text" not in st.session_state:
         st.session_state["query_text"] = ""
@@ -416,6 +880,7 @@ def run_streamlit_app() -> None:
             ),
             key="demo_choice",
             on_change=_apply_demo,
+            disabled=pending_action is not None,
         )
 
     with st.form("ask_form"):
@@ -425,11 +890,19 @@ def run_streamlit_app() -> None:
             height=100,
             placeholder="e.g. Why are OSPF neighbors stuck in EXSTART?",
         )
-        ask_col, retrieve_col, _ = st.columns([1.2, 1.2, 4.6])
+        ask_col, retrieve_col, _ = st.columns([1.5, 1.7, 2.8])
         with ask_col:
-            ask_clicked = st.form_submit_button("Get verified answer", type="primary")
+            ask_clicked = st.form_submit_button(
+                "Generating answer…" if pending_action == "answer" else "Get verified answer",
+                type="secondary" if pending_action == "retrieve" else "primary",
+                disabled=pending_action is not None,
+            )
         with retrieve_col:
-            retrieve_clicked = st.form_submit_button("Retrieve passages only")
+            retrieve_clicked = st.form_submit_button(
+                "Retrieving passages…" if pending_action == "retrieve" else "Retrieve passages only",
+                type="primary" if pending_action == "retrieve" else "secondary",
+                disabled=pending_action is not None,
+            )
 
     if ask_clicked or retrieve_clicked:
         query = st.session_state.get("query_text", "").strip()
@@ -438,30 +911,43 @@ def run_streamlit_app() -> None:
 
         if not query:
             st.session_state["notice"] = ("warning", "Enter a question first.")
-        elif retrieve_clicked:
+        else:
+            st.session_state["pending_action"] = "answer" if ask_clicked else "retrieve"
+            st.session_state["pending_query"] = query
+            st.rerun()
+
+    if pending_action in ("answer", "retrieve"):
+        query = str(st.session_state.get("pending_query", "")).strip()
+        if pending_action == "retrieve":
             try:
+                with st.spinner("Retrieving and ranking passages…"):
+                    items = [item.to_dict() for item in pipeline.retrieve(query)]
                 st.session_state["preview_query"] = query
-                st.session_state["preview_items"] = [
-                    item.to_dict() for item in pipeline.retrieve(query)
-                ]
+                st.session_state["preview_items"] = items
             except Exception as exc:
                 st.session_state["notice"] = ("error", f"Retrieval failed: {exc}")
         else:
             try:
-                st.session_state["result"] = pipeline.answer(query).to_dict()
+                with st.spinner(
+                    "Retrieving evidence, generating an answer, and verifying citations…"
+                ):
+                    answer_payload = pipeline.answer(query).to_dict()
+                st.session_state["result"] = answer_payload
             except (MissingAPIKeyError, GeneratorError) as exc:
                 kind = "warning" if isinstance(exc, MissingAPIKeyError) else "error"
                 st.session_state["notice"] = (kind, str(exc))
                 try:
+                    items = [item.to_dict() for item in pipeline.retrieve(query)]
                     st.session_state["preview_query"] = query
-                    st.session_state["preview_items"] = [
-                        item.to_dict() for item in pipeline.retrieve(query)
-                    ]
+                    st.session_state["preview_items"] = items
                 except Exception:
                     logger.exception("Retrieval preview failed after generation error")
             except Exception as exc:
                 logger.exception("Unexpected error while answering")
                 st.session_state["notice"] = ("error", f"Unexpected error: {exc}")
+        st.session_state.pop("pending_action", None)
+        st.session_state.pop("pending_query", None)
+        st.rerun()
 
     notice = st.session_state.pop("notice", None)
     if notice:
@@ -469,109 +955,14 @@ def run_streamlit_app() -> None:
         (st.warning if kind == "warning" else st.error)(message)
 
     result_payload = st.session_state.get("result")
-    preview_items = st.session_state.get("preview_items")
-
     if result_payload:
-        verification = result_payload["verification"]
-        status = verification["status"]
-
-        st.subheader("Result")
-        st.caption(f"Question: {result_payload['query']}")
-        answer_tab, checks_tab, sources_tab = st.tabs(
-            [
-                "Answer",
-                f"Claim checks ({verification['total_claims']})",
-                f"Sources ({len(result_payload['sources'])})",
-            ]
+        _render_results(st, result_payload)
+    elif st.session_state.get("preview_items") is not None:
+        _render_retrieved(
+            st,
+            st.session_state["preview_items"],
+            st.session_state.get("preview_query", ""),
         )
-
-        with answer_tab:
-            if status == "verified":
-                st.success("Verified: every claim is grounded in the sources it cites.")
-            elif status == "partial":
-                st.warning(
-                    f"Partially verified: {verification['supported_claims']} of "
-                    f"{verification['total_claims']} claims passed verification."
-                )
-            elif status == "unverified":
-                st.error(
-                    verification["issues"][0]
-                    if verification["issues"]
-                    else "No claim passed citation verification."
-                )
-            else:
-                st.info(
-                    "Insufficient evidence: the model abstained because the retrieved "
-                    "passages do not answer the question."
-                )
-
-            if status == "abstained":
-                st.markdown(f"`{result_payload['answer']}`")
-            else:
-                st.markdown(result_payload["answer"])
-            st.caption(
-                f"Model: {result_payload['model']} · "
-                f"Claims: {verification['supported_claims']}/{verification['total_claims']} grounded · "
-                f"Citation coverage: {verification['citation_coverage']:.0%} · "
-                f"Attempts: {result_payload['attempts']} · "
-                f"Time: {result_payload['timings']['total_seconds']:.2f}s"
-            )
-
-        with checks_tab:
-            claims = verification["claims"]
-            if not claims:
-                st.info(
-                    "No factual claims were made."
-                    if status == "abstained"
-                    else "No verifiable claims were found."
-                )
-            for index, claim in enumerate(claims, start=1):
-                mark = "✅" if claim["supported"] else "❌"
-                st.markdown(
-                    f"**{mark} Claim {index} · {claim['support_score']:.0%} term support**"
-                )
-                st.markdown(f"> {claim['sentence']}")
-                citations = ", ".join(f"[{cid}]" for cid in claim["citation_ids"]) or "none"
-                detail = f"Citations: {citations} · {claim['reason']}"
-                if claim["missing_numbers"]:
-                    detail += " Missing numbers: " + ", ".join(claim["missing_numbers"]) + "."
-                st.caption(detail)
-                if index < len(claims):
-                    st.divider()
-
-        with sources_tab:
-            for source in result_payload["sources"]:
-                with st.expander(
-                    f"[{source['citation_id']}] {source['source']} — {source['section']}",
-                    expanded=source["citation_id"] == "S1",
-                ):
-                    st.caption(
-                        f"Rank {source['rank']} · RRF {source['fused_score']:.4f} · "
-                        f"BM25 rank {source['lexical_rank'] or '—'} · "
-                        f"dense rank {source['dense_rank'] or '—'}"
-                    )
-                    st.markdown(source["text"])
-
-    elif preview_items is not None:
-        if not preview_items:
-            st.info("No passages were retrieved.")
-        else:
-            st.subheader("Retrieved passages")
-            st.caption(
-                f"Top {len(preview_items)} results for: "
-                f"{st.session_state.get('preview_query', '')}"
-            )
-            for index, item in enumerate(preview_items, start=1):
-                with st.expander(
-                    f"[S{index}] {item['source']} — {item['section']}",
-                    expanded=index == 1,
-                ):
-                    st.caption(
-                        f"Rank {item['rank']} · RRF {item['fused_score']:.4f} · "
-                        f"BM25 rank {item['lexical_rank'] or '—'} · "
-                        f"dense rank {item['dense_rank'] or '—'}"
-                    )
-                    st.markdown(item["text"])
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -2,13 +2,12 @@
 gatherUsageStats = false
 
 [client]
-# Hide the developer toolbar/menu, including the Deploy button.
 toolbarMode = "minimal"
 
 [theme]
-base = "light"
-primaryColor = "#2563eb"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f7fb"
-textColor = "#111827"
+base = "dark"
+primaryColor = "#7aa8ff"
+backgroundColor = "#0b1018"
+secondaryBackgroundColor = "#111827"
+textColor = "#e6edf6"
 font = "sans serif"
